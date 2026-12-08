@@ -42,7 +42,7 @@ select = ["E", "F", "I", "W", "B", "UP", "SIM"]
 
 [tool.mypy]
 strict = true
-files = ["app", "tests"]
+files = ["app", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
 
 # `tapo` ships .pyi stubs but no py.typed marker, so mypy would skip them. Follow them for this package only.
