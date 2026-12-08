@@ -55,7 +55,10 @@ export default function App() {
 
       {import.meta.env.VITE_DEMO === "true" && (
         <p className="rounded-xl border border-line bg-soft px-3.5 py-2.5 text-sm text-muted">
-          Demo con datos de ejemplo: no son consumos reales.
+          Demo con datos de ejemplo: no son consumos reales.{" "}
+          <a href="/api-docs/" className="font-semibold text-ink underline underline-offset-2">
+            Referencia de la API
+          </a>
         </p>
       )}
 

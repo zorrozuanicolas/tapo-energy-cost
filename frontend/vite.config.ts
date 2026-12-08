@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     // One origin in development: the browser calls /api on the Vite server, which forwards it to the backend.
-    proxy: { "/api": "http://localhost:8000" },
+    // The slash at the end matters: Vite matches by prefix, and "/api" would also catch the static /api-docs/.
+    proxy: { "/api/": "http://localhost:8000" },
   },
   test: {
     // Pure logic (API client, dates, formatting) runs in Node. Component tests (.test.tsx) opt in to the

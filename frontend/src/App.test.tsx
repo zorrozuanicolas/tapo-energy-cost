@@ -333,10 +333,19 @@ describe("App in a demo build", () => {
     expect(FakeEventSource.current).toBeUndefined();
   });
 
+  it("links to the static API reference", async () => {
+    vi.stubEnv("VITE_DEMO", "true");
+    renderApp();
+    await detailTable();
+
+    expect(screen.getByRole("link", { name: "Referencia de la API" })).toHaveAttribute("href", "/api-docs/");
+  });
+
   it("is not announced in a normal build", async () => {
     renderApp();
     await detailTable();
 
     expect(screen.queryByText(/Demo con datos de ejemplo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Referencia de la API" })).not.toBeInTheDocument();
   });
 });
