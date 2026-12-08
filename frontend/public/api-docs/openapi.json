@@ -1,0 +1,627 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tapo energy cost",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Application status",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/outlets": {
+      "get": {
+        "summary": "List the outlets",
+        "operationId": "list_outlets_api_outlets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OutletOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Outlets Api Outlets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/range": {
+      "get": {
+        "summary": "First day with data",
+        "description": "The first local day with data, so the history navigator knows how far back it can go.",
+        "operationId": "data_range_api_range_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RangeOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consumption": {
+      "get": {
+        "summary": "Energy and cost per outlet",
+        "description": "kWh and cost (VAT included) per outlet, grouped by hour, day or month.\n\n`from` is inclusive and `to` exclusive, as local dates. For `month`, both snap to whole months.",
+        "operationId": "get_consumption_api_consumption_get",
+        "parameters": [
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "month"
+              ],
+              "type": "string",
+              "examples": [
+                "day"
+              ],
+              "title": "Granularity"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-12-01"
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-12-08"
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumptionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "By day",
+            "source": "curl \"http://localhost:8000/api/consumption?granularity=day&from=2026-12-01&to=2026-12-08\""
+          },
+          {
+            "lang": "Shell",
+            "label": "By hour",
+            "source": "curl \"http://localhost:8000/api/consumption?granularity=hour&from=2026-12-07&to=2026-12-08\""
+          },
+          {
+            "lang": "Shell",
+            "label": "By month",
+            "source": "curl \"http://localhost:8000/api/consumption?granularity=month&from=2026-01-01&to=2026-12-01\""
+          }
+        ]
+      }
+    },
+    "/api/live": {
+      "get": {
+        "summary": "Live power stream",
+        "description": "Server-sent events: the latest reading of every plug, then each new one.",
+        "operationId": "live_api_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "Follow the stream",
+            "source": "curl -N \"http://localhost:8000/api/live\""
+          }
+        ]
+      }
+    },
+    "/api/tariff": {
+      "get": {
+        "summary": "Tariff in force on a date",
+        "description": "The tariff in force on a local date (today by default).",
+        "operationId": "get_tariff_api_tariff_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "2026-12-01"
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "A given day",
+            "source": "curl \"http://localhost:8000/api/tariff?date=2026-12-01\""
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BucketOut": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "has_data": {
+            "type": "boolean",
+            "title": "Has Data"
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial"
+          },
+          "band": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "valle",
+                  "llano",
+                  "punta"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "rate_per_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Per Kwh"
+          },
+          "outlets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OutletValue"
+            },
+            "type": "object",
+            "title": "Outlets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "has_data",
+          "partial",
+          "outlets"
+        ],
+        "title": "BucketOut"
+      },
+      "ConsumptionResponse": {
+        "properties": {
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day",
+              "month"
+            ],
+            "title": "Granularity"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "outlets": {
+            "items": {
+              "$ref": "#/components/schemas/OutletOut"
+            },
+            "type": "array",
+            "title": "Outlets"
+          },
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/BucketOut"
+            },
+            "type": "array",
+            "title": "Buckets"
+          },
+          "totals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OutletValue"
+            },
+            "type": "object",
+            "title": "Totals"
+          },
+          "warnings": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MissingHolidaysWarning"
+                },
+                {
+                  "$ref": "#/components/schemas/NoTariffWarning"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "code",
+                "mapping": {
+                  "missing_holidays": "#/components/schemas/MissingHolidaysWarning",
+                  "no_tariff": "#/components/schemas/NoTariffWarning"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "granularity",
+          "timezone",
+          "outlets",
+          "buckets",
+          "totals",
+          "warnings"
+        ],
+        "title": "ConsumptionResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "outlets": {
+            "items": {
+              "$ref": "#/components/schemas/OutletOut"
+            },
+            "type": "array",
+            "title": "Outlets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outlets"
+        ],
+        "title": "HealthOut"
+      },
+      "MissingHolidaysWarning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "missing_holidays",
+            "title": "Code",
+            "default": "missing_holidays"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year"
+        ],
+        "title": "MissingHolidaysWarning",
+        "description": "The holiday list has no entry for `year`, so holidays are priced as business days."
+      },
+      "NoTariffWarning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "no_tariff",
+            "title": "Code",
+            "default": "no_tariff"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "title": "Since"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "since"
+        ],
+        "title": "NoTariffWarning",
+        "description": "Some hours are before the first tariff, so they have no cost."
+      },
+      "OutletOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ],
+        "title": "OutletOut"
+      },
+      "OutletValue": {
+        "properties": {
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "cost": {
+            "type": "number",
+            "title": "Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kwh",
+          "cost"
+        ],
+        "title": "OutletValue"
+      },
+      "RangeOut": {
+        "properties": {
+          "earliest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "earliest"
+        ],
+        "title": "RangeOut"
+      },
+      "TariffOut": {
+        "properties": {
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "vat": {
+            "type": "number",
+            "title": "Vat"
+          },
+          "peak_start": {
+            "type": "integer",
+            "title": "Peak Start"
+          },
+          "peak_end": {
+            "type": "integer",
+            "title": "Peak End"
+          },
+          "rates": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "valle",
+                "llano",
+                "punta"
+              ]
+            },
+            "type": "object",
+            "title": "Rates"
+          },
+          "rates_with_vat": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "valle",
+                "llano",
+                "punta"
+              ]
+            },
+            "type": "object",
+            "title": "Rates With Vat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid_from",
+          "vat",
+          "peak_start",
+          "peak_end",
+          "rates",
+          "rates_with_vat"
+        ],
+        "title": "TariffOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
