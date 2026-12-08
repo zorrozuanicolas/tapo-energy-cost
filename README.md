@@ -6,6 +6,7 @@ time-of-day tariff: Valle, Llano and Punta).
 
 **[Try the live demo](https://tapo.zorrozuanicolas.com)**: it needs no plugs or installation, and all its data is
 made up in your browser ([why](docs/decisions/0018-public-demo.md)). The dashboard is in Spanish.
+The [API reference](https://tapo.zorrozuanicolas.com/api-docs/) lists every endpoint with example requests.
 
 - **Backend:** FastAPI and SQLite. It reads each plug every 10 seconds, stores the energy by hour, prices it when it
   is read, and streams the live power.

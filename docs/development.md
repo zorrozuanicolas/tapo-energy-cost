@@ -26,6 +26,17 @@ everything without hardware. Once it is running:
 - `GET /api/tariff`: the tariff in force today.
 - `/docs`: the interactive API reference.
 
+The public demo has no backend, so it publishes a read-only copy of that reference at `/api-docs/`: a static page
+([`frontend/public/api-docs/`](../frontend/public/api-docs/)) that shows Redoc with an exported `openapi.json`. After
+changing an endpoint, its summary or its examples, regenerate the file:
+
+```sh
+cd backend
+uv run python -m scripts.export_openapi
+```
+
+A test fails when the file does not match the code, and prints this command ([why](decisions/0018-public-demo.md)).
+
 The history views are empty on a fresh database. To try them, start the app with `SEED_DEMO_DAYS=30` for 30 days of
 fake hourly data. It only fills a database with no energy data yet, and it needs the fake plugs
 ([why](decisions/0011-demo-seed.md)).
@@ -66,7 +77,8 @@ npm run dev:demo        # the demo, which needs no backend
 npm run build:demo      # the demo's production build, as Vercel runs it
 ```
 
-The dev server forwards `/api` to the backend, so no CORS setup is needed. To see the screen with no real plug,
+The dev server forwards `/api/` to the backend, so no CORS setup is needed (the static `/api-docs/` is not
+forwarded). To see the screen with no real plug,
 start the backend with its defaults (fake plugs) and `SEED_DEMO_DAYS=30`, as described above. If the API is on
 another address, or the plugs are in another time zone, copy [`frontend/.env.example`](../frontend/.env.example) to
 `frontend/.env.local` and set `VITE_API_URL` or `VITE_TIMEZONE`. The reasoning behind the screen is in
