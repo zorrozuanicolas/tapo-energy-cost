@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Referencia de la API · Consumo de enchufes</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+      .notice {
+        margin: 0;
+        padding: 12px 24px;
+        background: #f4f4f2;
+        border-bottom: 1px solid #dcdcd6;
+        color: #55554f;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .notice a {
+        color: inherit;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="notice">
+      Referencia de solo lectura. La demo genera sus datos en el navegador y no tiene servidor: estas rutas existen
+      en la instalación propia, no en este sitio. <a href="/">Volver a la demo</a>
+    </p>
+    <div id="redoc"></div>
+    <!-- A fixed version with its hash: if the file at the address ever changes, the browser refuses to run it. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/redoc@2.5.4/bundles/redoc.standalone.js"
+      integrity="sha384-w447zOpYfw/1Tv/5AK9NfHTlQIqE3RVR6KY62jCyy9zNDgO64cMwGGP1Fj0zJVf5"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      Redoc.init("/api-docs/openapi.json", {}, document.getElementById("redoc"));
+    </script>
+  </body>
+</html>
