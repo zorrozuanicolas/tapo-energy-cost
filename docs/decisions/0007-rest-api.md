@@ -47,6 +47,11 @@ We will build the API with FastAPI in `app/main.py`.
   - `/api/consumption?granularity=&from=&to=`: the aggregation of 0006.
 
   The live stream (`/api/live`) and the online state of each plug come with the poller (M6).
+- **The OpenAPI schema is a reference, not only a by-product.** Every endpoint has a `summary`, the query
+  parameters have examples, and `consumption`, `tariff` and `live` carry `curl` examples (the
+  `x-codeSamples` extension, pointing to `http://localhost:8000`). `/api/live` is declared as
+  `text/event-stream` (a small `StreamingResponse` subclass), not as JSON. A test fails when an endpoint has
+  no summary.
 
 ## Alternatives considered
 
