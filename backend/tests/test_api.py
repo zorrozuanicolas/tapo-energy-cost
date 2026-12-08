@@ -8,6 +8,7 @@ from typing import Any
 
 import httpx
 import pytest
+from fastapi.routing import APIRoute
 
 from app.billing import BANDS, load_billing_config
 from app.db import HourlyEnergy
@@ -282,3 +283,51 @@ def test_consumption_with_an_invalid_range_is_a_400(tmp_path: Path) -> None:
 )
 def test_consumption_with_bad_parameters_is_a_422(tmp_path: Path, params: dict[str, str]) -> None:
     assert get_consumption(tmp_path, params).status_code == 422
+
+
+def get_openapi_schema(tmp_path: Path) -> dict[str, Any]:
+    async def work(client: httpx.AsyncClient) -> httpx.Response:
+        return await client.get("/openapi.json")
+
+    schema: dict[str, Any] = run_app(tmp_path, work).json()
+    return schema
+
+
+def test_openapi_describes_the_live_stream_as_event_stream(tmp_path: Path) -> None:
+    schema = get_openapi_schema(tmp_path)
+
+    content = schema["paths"]["/api/live"]["get"]["responses"]["200"]["content"]
+    assert list(content) == ["text/event-stream"]
+
+
+@pytest.mark.parametrize("path", ["/api/consumption", "/api/tariff"])
+def test_openapi_gives_each_query_parameter_an_example(tmp_path: Path, path: str) -> None:
+    schema = get_openapi_schema(tmp_path)
+
+    parameters = schema["paths"][path]["get"]["parameters"]
+    assert parameters
+    assert [p["name"] for p in parameters if not p["schema"].get("examples")] == []
+
+
+@pytest.mark.parametrize("path", ["/api/consumption", "/api/tariff", "/api/live"])
+def test_openapi_shows_how_to_call_the_endpoints_with_curl(tmp_path: Path, path: str) -> None:
+    schema = get_openapi_schema(tmp_path)
+
+    samples = schema["paths"][path]["get"]["x-codeSamples"]
+    assert samples
+    assert all(sample["source"].startswith("curl ") and path in sample["source"] for sample in samples)
+
+
+def test_every_endpoint_has_a_summary(tmp_path: Path) -> None:
+    settings = Settings(
+        _env_file=None,
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'api.db').as_posix()}",
+        config_dir=CONFIG_DIR,
+        poller_enabled=False,
+    )
+
+    routes = [r for r in create_app(settings).routes if isinstance(r, APIRoute) and r.path.startswith("/api/")]
+
+    assert routes
+    # Without a summary, FastAPI would title the endpoint after its function ("Get Consumption").
+    assert [r.path for r in routes if not r.summary] == []
