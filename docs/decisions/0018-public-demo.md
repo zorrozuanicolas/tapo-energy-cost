@@ -22,6 +22,10 @@ We will publish a **demo build of the frontend that has no backend**, on Vercel,
 - Bands, prices and totals follow the backend's rules, rewritten in TypeScript. The tariffs and holidays are copied
   into the demo, and a test fails if the copy differs from `config/`.
 - The screens are the same ones, and show a notice that the data is an example.
+- The demo also publishes a **static API reference** at `/api-docs/`, linked from that notice. It is
+  [Redoc](https://github.com/Redocly/redoc), pinned to one version and checked with a hash, reading an
+  `openapi.json` that `backend/scripts/export_openapi.py` writes from the code. A backend test fails when the file
+  is out of date. It is read-only, as there is no backend to call.
 - The condition `import.meta.env.VITE_DEMO === "true"` is written where it is used. Vite replaces it while building,
   which leaves the demo code out of a normal build; behind a shared function it stayed in.
 - CI builds the demo as well as the normal app.
@@ -34,6 +38,8 @@ We will publish a **demo build of the frontend that has no backend**, on Vercel,
 - **The backend as serverless functions**: it would need another database and another way to poll and stream.
 - **Saved answers from the real backend as static files**: no pricing code in the frontend, but the dates would grow
   old.
+- **Swagger UI with "Try it out" for the API reference**: it would offer requests that have nothing to answer them
+  here. Redoc only reads.
 
 ## Consequences
 
@@ -44,4 +50,9 @@ We will publish a **demo build of the frontend that has no backend**, on Vercel,
 - The demo shows the interface, not the backend.
 - It is public: anyone with the address can see it and read its JavaScript. It holds no real data or secrets.
 - It uses Montevideo's time zone only.
+- The API reference loads Redoc from a CDN (jsdelivr), so it needs an internet connection. A new Redoc version
+  means changing the address and the hash by hand, on purpose: the latest one stopped working as a plain script.
+- The exported schema has to be regenerated after a change to an endpoint. The test says so, with the command.
+- The reference is part of the normal build too, so the Raspberry Pi's image carries the static page, with no link
+  to it.
 - From 2027 it warns about missing holidays until they are added to `config/` and to the demo, as the app does.
