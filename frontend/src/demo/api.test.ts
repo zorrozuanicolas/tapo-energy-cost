@@ -100,12 +100,12 @@ describe("demoConsumption", () => {
   });
 
   it("warns about a year without holidays, once it has data", () => {
-    const later = Date.parse("2027-01-02T12:00:00-03:00");
+    const later = Date.parse("2099-01-02T12:00:00-03:00");
 
     expect(today().warnings).toEqual([]);
-    expect(demoConsumption("day", "2026-12-28", "2027-01-04", later).warnings).toEqual([
-      { code: "missing_holidays", year: 2027 },
+    expect(demoConsumption("day", "2099-01-01", "2099-01-08", later).warnings).toEqual([
+      { code: "missing_holidays", year: 2099 },
     ]);
-    expect(demoConsumption("day", "2027-01-04", "2027-01-11", later).warnings).toEqual([]);
+    expect(demoConsumption("day", "2099-01-04", "2099-01-11", later).warnings).toEqual([]);
   });
 });

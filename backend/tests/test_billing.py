@@ -104,11 +104,13 @@ def tariff_entry(
 def test_real_config_loads() -> None:
     config = load_billing_config(CONFIG_DIR)
 
-    tariff = config.tariff_for(date(2026, 10, 22))
-    assert tariff is not None
-    assert tariff.rate("punta") == pytest.approx(12.034)
+    old, new = config.tariff_for(date(2026, 12, 31)), config.tariff_for(date(2027, 1, 1))
+    assert old is not None and new is not None
+    assert old.rate("punta") == pytest.approx(12.034)
+    assert new.rates == pytest.approx({"punta": 12.611, "llano": 5.354, "valle": 2.650})
     assert config.is_holiday(date(2026, 10, 12))
-    assert not config.has_holidays_for(2027)
+    assert config.is_holiday(date(2027, 3, 25))
+    assert not config.has_holidays_for(2099)
 
 
 def test_tariffs_are_sorted_by_valid_from(tmp_path: Path) -> None:
