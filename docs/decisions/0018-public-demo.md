@@ -55,4 +55,4 @@ We will publish a **demo build of the frontend that has no backend**, on Vercel,
 - The exported schema has to be regenerated after a change to an endpoint. The test says so, with the command.
 - The reference is part of the normal build too, so the Raspberry Pi's image carries the static page, with no link
   to it.
-- From 2027 it warns about missing holidays until they are added to `config/` and to the demo, as the app does.
+- Each new year it warns about missing holidays until they are added to `config/` and to the demo, as the app does.

@@ -73,6 +73,7 @@ describe("rateWithVat", () => {
 describe("hasHolidaysFor", () => {
   it("knows which years have a holiday list", () => {
     expect(hasHolidaysFor(2026)).toBe(true);
-    expect(hasHolidaysFor(2027)).toBe(false);
+    expect(hasHolidaysFor(2027)).toBe(true);
+    expect(hasHolidaysFor(2099)).toBe(false);
   });
 });

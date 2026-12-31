@@ -21,3 +21,12 @@ tariffs:
       punta: 12.034
       llano: 5.172
       valle: 2.443
+  - valid_from: 2027-01-01
+    vat: 1.22
+    peak_window:
+      start: 17
+      end: 21
+    rates:
+      punta: 12.611
+      llano: 5.354
+      valle: 2.650

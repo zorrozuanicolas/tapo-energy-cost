@@ -55,9 +55,9 @@ We will compute cost when it is read (`consumption` in `app/aggregation.py`).
 - Reading a month loads at most about 31 x 24 rows per outlet, which is fine for a home installation.
   A much larger scale would need caching or a summary table.
 - Fixing a tariff or a holiday fixes the whole history at once.
-- The 2027 holidays are not in `config/holidays.yaml` yet, so requests with priced hours in 2027 return a
-  `missing_holidays` warning until they are added. Because the warning follows the data, it appears once the
-  first hour of 2027 is stored, not before.
+- The holidays are added by hand once a year. Until a year is in `config/holidays.yaml`, requests with priced
+  hours in it return a `missing_holidays` warning. Because the warning follows the data, it appears once the
+  first hour of that year is stored, not before.
 - The JSON keys of `outlets` and `totals` are outlet ids, which JSON turns into strings (`"1"`). The
   frontend must know this.
 - The `no_tariff` field is called `since`, not `from`, because `from` is a Python keyword.

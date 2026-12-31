@@ -1,5 +1,4 @@
 import asyncio
-import shutil
 import sqlite3
 from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
@@ -27,7 +26,6 @@ def run_app[T](
     *,
     now: datetime | None = None,
     hours: Sequence[datetime] = (),
-    config_dir: Path = CONFIG_DIR,
 ) -> T:
     """Start the app (its lifespan included) on a database in `tmp_path`, then run `work` with a client.
 
@@ -36,7 +34,7 @@ def run_app[T](
     settings = Settings(
         _env_file=None,
         database_url=f"sqlite+aiosqlite:///{(tmp_path / 'api.db').as_posix()}",
-        config_dir=config_dir,
+        config_dir=CONFIG_DIR,
         poller_enabled=False,  # these tests are about the API; test_app_poller.py covers the poller
     )
 
@@ -155,22 +153,13 @@ def test_tariff_for_a_date_matches_the_configuration(tmp_path: Path) -> None:
 
 
 def test_tariff_defaults_to_today_in_local_time(tmp_path: Path) -> None:
-    # A copy of the configuration with a second tariff that starts on 1 January 2027.
-    config_dir = tmp_path / "config"
-    shutil.copytree(CONFIG_DIR, config_dir)
-    with (config_dir / "tariffs.yaml").open("a", encoding="utf-8") as file:
-        file.write(
-            "  - valid_from: 2027-01-01\n    vat: 1.22\n    peak_window: {start: 17, end: 21}\n"
-            "    rates: {punta: 13.0, llano: 6.0, valle: 3.0}\n"
-        )
-
     # 01:00 UTC on 1 January 2027 is still 31 December 2026 in Montevideo, so the old tariff applies.
     now = datetime(2027, 1, 1, 1, tzinfo=UTC)
 
     async def work(client: httpx.AsyncClient) -> httpx.Response:
         return await client.get("/api/tariff")
 
-    body = run_app(tmp_path, work, now=now, config_dir=config_dir).json()
+    body = run_app(tmp_path, work, now=now).json()
     assert body["valid_from"] == "2026-01-01"
 
 
@@ -252,13 +241,13 @@ def test_consumption_marks_the_bucket_that_contains_now(tmp_path: Path) -> None:
 
 
 def test_consumption_reports_missing_holidays_as_a_warning(tmp_path: Path) -> None:
-    params = {"granularity": "day", "from": "2027-01-04", "to": "2027-01-05"}
-    body = get_consumption(tmp_path, params, hours=[datetime(2027, 1, 4, 15, tzinfo=UTC)]).json()
-    assert body["warnings"] == [{"code": "missing_holidays", "year": 2027}]
+    params = {"granularity": "day", "from": "2099-01-04", "to": "2099-01-05"}
+    body = get_consumption(tmp_path, params, hours=[datetime(2099, 1, 4, 15, tzinfo=UTC)]).json()
+    assert body["warnings"] == [{"code": "missing_holidays", "year": 2099}]
 
 
 def test_consumption_does_not_warn_about_a_year_without_data(tmp_path: Path) -> None:
-    params = {"granularity": "day", "from": "2027-01-04", "to": "2027-01-05"}
+    params = {"granularity": "day", "from": "2099-01-04", "to": "2099-01-05"}
     assert get_consumption(tmp_path, params).json()["warnings"] == []
 
 
